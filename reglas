@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Diseño - Herramientas Financieras</title>
+    <style>
+        /* Estilos optimizados para PDF/impresión */
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #1a1a1a;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 0;
+            font-size: 12pt;
+        }
+        
+        .pdf-container {
+            padding: 0;
+        }
+        
+        /* Encabezado */
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #0057B8;
+        }
+        
+        .pdf-header h1 {
+            color: #0057B8;
+            font-size: 28pt;
+            margin-bottom: 10px;
+        }
+        
+        .pdf-header .subtitle {
+            color: #666;
+            font-size: 14pt;
+            font-weight: normal;
+        }
+        
+        .metadata {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 10pt;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+        
+        /* Secciones */
+        .section {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+        
+        .section h2 {
+            color: #0057B8;
+            font-size: 18pt;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        /* Paleta de colores */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .color-item {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+        
+        .color-swatch {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 10pt;
+        }
+        
+        .color-info {
+            padding: 10px;
+            background: white;
+        }
+        
+        .color-name {
+            font-weight: 600;
+            font-size: 11pt;
+        }
+        
+        .color-value {
+            font-family: 'Courier New', monospace;
+            font-size: 9pt;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        /* Código */
+        .code-block {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+            margin: 15px 0;
+            overflow-x: auto;
+            border-left: 4px solid #0057B8;
+        }
+        
+        .code-title {
+            font-weight: 600;
+            color: #0057B8;
+            margin-bottom: 10px;
+            font-size: 11pt;
+        }
+        
+        /* Tablas */
+        .design-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 10pt;
+        }
+        
+        .design-table th {
+            background: #0057B8;
+            color: white;
+            text-align: left;
+            padding: 10px;
+            font-weight: 600;
+        }
+        
+        .design-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+        }
+        
+        .design-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        /* Listas */
+        .checklist {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+        
+        .checklist li {
+            margin-bottom: 8px;
+            font-size: 11pt;
+        }
+        
+        /* Componentes visuales */
+        .component-demo {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            background: white;
+        }
+        
+        .component-title {
+            font-weight: 600;
+            color: #0057B8;
+            margin-bottom: 15px;
+            font-size: 12pt;
+        }
+        
+        /* Notas importantes */
+        .important-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 11pt;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .warning {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 11pt;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        /* Footer */
+        .pdf-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 10pt;
+        }
+        
+        /* Utilidades para impresión */
+        .page-break {
+            page-break-before: always;
+        }
+        
+        .no-print {
+            display: none;
+        }
+        
+        /* Colores específicos */
+        .color-primary { background: #0057B8; }
+        .color-secondary { background: #FFC20E; color: #1a1a1a; }
+        .color-accent { background: #16A34A; }
+        .color-text { background: #0F172A; }
+        .color-text-muted { background: #64748B; }
+        .color-bg { background: #F8FAFC; color: #1a1a1a; }
+        .color-surface { background: #FFFFFF; color: #1a1a1a; border: 1px solid #eee; }
+        .color-border { background: #E5E7EB; color: #1a1a1a; }
+        .color-error { background: #DC2626; }
+        .color-warning { background: #F59E0B; }
+        .color-success { background: #16A34A; }
+        .color-info { background: #3B82F6; }
+    </style>
+</head>
+<body>
+    <div class="pdf-container">
+        <!-- PORTADA -->
+        <div class="pdf-header">
+            <h1>🎨 Sistema de Diseño</h1>
+            <div class="subtitle">Herramientas Financieras Profesionales</div>
+            <div class="subtitle" style="margin-top: 10px; font-size: 12pt;">
+                Especificaciones técnicas para desarrollo consistente
+            </div>
+            
+            <div class="metadata">
+                <div>Versión: 1.0</div>
+                <div>Fecha: Enero 2024</div>
+                <div>Estado: Aprobado para producción</div>
+            </div>
+            
+            <div class="important-note" style="margin-top: 20px;">
+                <strong>📋 INSTRUCCIÓN PARA EL DESARROLLADOR:</strong><br>
+                Al comenzar un nuevo chat, proporcione este documento completo seguido del código de la nueva herramienta con la instrucción: "Aplique el Sistema de Diseño a este código".
+            </div>
+        </div>
+
+        <!-- ÍNDICE -->
+        <div class="section">
+            <h2>📑 Índice del Documento</h2>
+            <div style="column-count: 2; column-gap: 40px;">
+                <div>
+                    <h3 style="font-size: 11pt; color: #0057B8; margin: 10px 0 5px 0;">1. Filosofía de Diseño</h3>
+                    <ul style="font-size: 10pt; margin-left: 15px; margin-bottom: 15px;">
+                        <li>1.1 Principios generales</li>
+                        <li>1.2 Estilo Apple-like</li>
+                    </ul>
+                    
+                    <h3 style="font-size: 11pt; color: #0057B8; margin: 10px 0 5px 0;">2. Paleta de Colores</h3>
+                    <ul style="font-size: 10pt; margin-left: 15px; margin-bottom: 15px;">
+                        <li>2.1 Colores personalizables</li>
+                        <li>2.2 Colores del sistema</li>
+                        <li>2.3 Uso de colores</li>
+                    </ul>
+                    
+                    <h3 style="font-size: 11pt; color: #0057B8; margin: 10px 0 5px 0;">3. Tokens de Diseño</h3>
+                    <ul style="font-size: 10pt; margin-left: 15px; margin-bottom: 15px;">
+                        <li>3.1 Border Radius</li>
+                        <li>3.2 Sombras</li>
+                        <li>3.3 Espaciado (8px Grid)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="font-size: 11pt; color: #0057B8; margin: 10px 0 5px 0;">4. Tipografía</h3>
+                    <ul style="font-size: 10pt; margin-left: 15px; margin-bottom: 15px;">
+                        <li>4.1 Font Families</li>
+                        <li>4.2 Tamaños de texto</li>
+                        <li>4.3 Pesos y alturas de línea</li>
+                    </ul>
+                    
+                    <h3 style="font-size: 11pt; color: #0057B8; margin: 10px 0 5px 0;">5. Componentes Base</h3>
+                    <ul style="font-size: 10pt; margin-left: 15px; margin-bottom: 15px;">
+                        <li>5.1 Estructura principal</li>
+                        <li>5.2 Formularios e Inputs</li>
+                        <li>5.3 Botones</li>
+                        <li>5.4 Tarjetas y Tablas</li>
+                    </ul>
+                    
+                    <h3 style="font-size: 11pt; color: #0057B8; margin: 10px 0 5px 0;">6. Responsive Design</h3>
+                    
+                    <h3 style="font-size: 11pt; color: #0057B8; margin: 10px 0 5px 0;">7. Checklist</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- SALTO DE PÁGINA -->
+        <div class="page-break"></div>
+
+        <!-- SECCIÓN 1: FILOSOFÍA -->
+        <div class="section">
+            <h2>1. 🎯 Filosofía de Diseño</h2>
+            
+            <div class="important-note">
+                <strong>ESTILO APPLE-LIKE:</strong> Limpio, minimalista, funcional. La estética siempre sirve a la funcionalidad.
+            </div>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 15px 0 10px 0;">Principios Fundamentales</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>UX-First:</strong> Experiencia de usuario sobre decoración</li>
+                <li><strong>Consistencia:</strong> Mismos patrones en todas las herramientas</li>
+                <li><strong>Accesibilidad:</strong> Contraste adecuado, textos legibles</li>
+                <li><strong>Performance:</strong> Diseño ligero y rápido</li>
+                <li><strong>Profesionalismo:</strong> Apariencia corporativa pero accesible</li>
+            </ul>
+        </div>
+
+        <!-- SECCIÓN 2: PALETA DE COLORES -->
+        <div class="section">
+            <h2>2. 🎨 Paleta de Colores</h2>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 15px 0 10px 0;">2.1 Variables CSS Base</h3>
+            <div class="code-block">
+:root {
+    /* COLORES PERSONALIZABLES (por cliente) */
+    --color-primary: #0057B8;      /* Azul corporativo */
+    --color-secondary: #FFC20E;    /* Amarillo destacado */
+    --color-accent: #16A34A;       /* Verde de éxito */
+    
+    /* COLORES DEL SISTEMA (NO CAMBIAR) */
+    --color-text: #0F172A;         /* Texto principal */
+    --color-text-muted: #64748B;   /* Texto secundario */
+    --color-bg: #F8FAFC;           /* Fondo aplicación */
+    --color-surface: #FFFFFF;      /* Superficies (cards) */
+    --color-border: #E5E7EB;       /* Bordes */
+    --color-error: #DC2626;        /* Error */
+    --color-warning: #F59E0B;      /* Advertencia */
+    --color-success: #16A34A;      /* Éxito */
+    --color-info: #3B82F6;         /* Información */
+}
+            </div>
+
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">2.2 Visualización de Colores</h3>
+            <div class="color-grid">
+                <div class="color-item">
+                    <div class="color-swatch color-primary">Primary</div>
+                    <div class="color-info">
+                        <div class="color-name">Primary</div>
+                        <div class="color-value">#0057B8</div>
+                    </div>
+                </div>
+                
+                <div class="color-item">
+                    <div class="color-swatch color-secondary">Secondary</div>
+                    <div class="color-info">
+                        <div class="color-name">Secondary</div>
+                        <div class="color-value">#FFC20E</div>
+                    </div>
+                </div>
+                
+                <div class="color-item">
+                    <div class="color-swatch color-accent">Accent</div>
+                    <div class="color-info">
+                        <div class="color-name">Accent</div>
+                        <div class="color-value">#16A34A</div>
+                    </div>
+                </div>
+                
+                <div class="color-item">
+                    <div class="color-swatch color-text">Text</div>
+                    <div class="color-info">
+                        <div class="color-name">Text</div>
+                        <div class="color-value">#0F172A</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="color-grid" style="margin-top: 15px;">
+                <div class="color-item">
+                    <div class="color-swatch color-bg">Background</div>
+                    <div class="color-info">
+                        <div class="color-name">Background</div>
+                        <div class="color-value">#F8FAFC</div>
+                    </div>
+                </div>
+                
+                <div class="color-item">
+                    <div class="color-swatch color-surface">Surface</div>
+                    <div class="color-info">
+                        <div class="color-name">Surface</div>
+                        <div class="color-value">#FFFFFF</div>
+                    </div>
+                </div>
+                
+                <div class="color-item">
+                    <div class="color-swatch color-border">Border</div>
+                    <div class="color-info">
+                        <div class="color-name">Border</div>
+                        <div class="color-value">#E5E7EB</div>
+                    </div>
+                </div>
+                
+                <div class="color-item">
+                    <div class="color-swatch color-error">Error</div>
+                    <div class="color-info">
+                        <div class="color-name">Error</div>
+                        <div class="color-value">#DC2626</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SALTO DE PÁGINA -->
+        <div class="page-break"></div>
+
+        <!-- SECCIÓN 3: TOKENS DE DISEÑO -->
+        <div class="section">
+            <h2>3. 📐 Tokens de Diseño</h2>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 15px 0 10px 0;">3.1 Border Radius</h3>
+            <table class="design-table">
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Valor</th>
+                        <th>Uso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>--radius-sm</code></td>
+                        <td>8px</td>
+                        <td>Botones pequeños, badges</td>
+                    </tr>
+                    <tr>
+                        <td><code>--radius-md</code></td>
+                        <td>12px</td>
+                        <td>Inputs, cards, contenedores</td>
+                    </tr>
+                    <tr>
+                        <td><code>--radius-lg</code></td>
+                        <td>16px</td>
+                        <td>Contenedores principales</td>
+                    </tr>
+                    <tr>
+                        <td><code>--radius-xl</code></td>
+                        <td>24px</td>
+                        <td>Elementos especiales</td>
+                    </tr>
+                    <tr>
+                        <td><code>--radius-full</code></td>
+                        <td>9999px</td>
+                        <td>Círculos perfectos</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">3.2 Sistema de Espaciado (8px Grid)</h3>
+            <div class="code-block">
+:root {
+    --space-1: 4px;    /* 0.25rem */
+    --space-2: 8px;    /* 0.5rem  - MÁS USADO */
+    --space-3: 12px;   /* 0.75rem */
+    --space-4: 16px;   /* 1rem    - MÁS USADO */
+    --space-5: 20px;   /* 1.25rem */
+    --space-6: 24px;   /* 1.5rem  - MÁS USADO */
+    --space-8: 32px;   /* 2rem    - MÁS USADO */
+    --space-10: 40px;  /* 2.5rem */
+    --space-12: 48px;  /* 3rem */
+    --space-16: 64px;  /* 4rem */
+}
+            </div>
+
+            <div class="important-note">
+                <strong>REGLAS DE ESPACIADO:</strong><br>
+                1. Siempre usar variables <code>--space-*</code> en lugar de valores fijos<br>
+                2. Mantener consistencia: misma separación entre elementos similares<br>
+                3. Usar <code>--space-2</code>, <code>--space-4</code>, <code>--space-6</code>, <code>--space-8</code> como estándar
+            </div>
+
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">3.3 Sombras</h3>
+            <div class="code-block">
+:root {
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.08);
+    
+    /* Sombras con color primario */
+    --shadow-primary-sm: 0 2px 8px rgba(0, 87, 184, 0.12);
+    --shadow-primary-md: 0 6px 20px rgba(0, 87, 184, 0.15);
+}
+            </div>
+        </div>
+
+        <!-- SALTO DE PÁGINA -->
+        <div class="page-break"></div>
+
+        <!-- SECCIÓN 4: TIPOGRAFÍA -->
+        <div class="section">
+            <h2>4. 🔤 Tipografía</h2>
+            
+            <div class="code-block">
+:root {
+    /* Font Family */
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 
+                 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'SF Mono', Monaco, 'Courier New', monospace;
+    
+    /* Font Sizes */
+    --text-xs: 12px;    /* 0.75rem - Texto muy pequeño */
+    --text-sm: 14px;    /* 0.875rem - Texto secundario */
+    --text-base: 16px;  /* 1rem - Texto cuerpo */
+    --text-lg: 18px;    /* 1.125rem - Subtítulos */
+    --text-xl: 20px;    /* 1.25rem - Títulos pequeños */
+    --text-2xl: 24px;   /* 1.5rem - Títulos secciones */
+    --text-3xl: 30px;   /* 1.875rem - Títulos principales */
+    --text-4xl: 36px;   /* 2.25rem - Display */
+    
+    /* Font Weights */
+    --font-normal: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+    
+    /* Line Heights */
+    --leading-tight: 1.25;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.75;
+}
+            </div>
+
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">4.1 Ejemplos de Uso</h3>
+            <div class="component-demo">
+                <div class="component-title">Títulos Jerárquicos</div>
+                <div style="margin-bottom: 15px;">
+                    <div style="font-size: 30px; font-weight: 600; color: #0F172A; margin-bottom: 5px;">
+                        Título Principal (--text-3xl)
+                    </div>
+                    <div style="font-size: 10pt; color: #64748B;">
+                        Variable: <code>--text-3xl</code> | Peso: <code>--font-semibold</code>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <div style="font-size: 24px; font-weight: 600; color: #0F172A; margin-bottom: 5px;">
+                        Título de Sección (--text-2xl)
+                    </div>
+                    <div style="font-size: 10pt; color: #64748B;">
+                        Variable: <code>--text-2xl</code> | Peso: <code>--font-semibold</code>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <div style="font-size: 16px; color: #0F172A; margin-bottom: 5px; line-height: 1.5;">
+                        Texto de cuerpo normal. Este es un ejemplo de cómo se ve el texto en párrafos y descripciones largas. Mantiene una línea de altura cómoda para lectura.
+                    </div>
+                    <div style="font-size: 10pt; color: #64748B;">
+                        Variable: <code>--text-base</code> | Peso: <code>--font-normal</code> | Line-height: <code>--leading-normal</code>
+                    </div>
+                </div>
+                
+                <div>
+                    <div style="font-size: 14px; color: #64748B; margin-bottom: 5px;">
+                        Texto secundario o hints para formularios
+                    </div>
+                    <div style="font-size: 10pt; color: #64748B;">
+                        Variable: <code>--text-sm</code> | Peso: <code>--font-normal</code> | Color: <code>--color-text-muted</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SALTO DE PÁGINA -->
+        <div class="page-break"></div>
+
+        <!-- SECCIÓN 5: ESTRUCTURA PRINCIPAL -->
+        <div class="section">
+            <h2>5. 🏗️ Estructura Base HTML/CSS</h2>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 15px 0 10px 0;">5.1 Plantilla Base HTML</h3>
+            <div class="code-block">
+&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Nombre Herramienta&lt;/title&gt;
+    &lt;style&gt;
+        :root {
+            /* COPIE AQUÍ TODAS LAS VARIABLES CSS */
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: var(--leading-normal);
+        }
+        
+        .calc-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: var(--space-6);
+        }
+        
+        .calculator {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            width: 100%;
+            max-width: 1200px;
+            overflow: hidden;
+            border: 1px solid var(--color-border);
+        }
+        
+        /* RESTANTE DEL CSS SEGÚN COMPONENTES NECESARIOS */
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="calc-container"&gt;
+        &lt;div class="calculator"&gt;
+            &lt;!-- CONTENIDO DE LA HERRAMIENTA --&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;script&gt;
+        // LÓGICA DE LA APLICACIÓN
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+            </div>
+
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">5.2 Componentes Clave</h3>
+            <table class="design-table">
+                <thead>
+                    <tr>
+                        <th>Componente</th>
+                        <th>Clase CSS</th>
+                        <th>Propósito</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Contenedor principal</td>
+                        <td><code>.calc-container</code></td>
+                        <td>Centrar y dar padding a la herramienta</td>
+                    </tr>
+                    <tr>
+                        <td>Aplicación completa</td>
+                        <td><code>.calculator</code></td>
+                        <td>Contenedor blanco con sombra y bordes</td>
+                    </tr>
+                    <tr>
+                        <td>Header</td>
+                        <td><code>.calculator-header</code></td>
+                        <td>Título y descripción de la herramienta</td>
+                    </tr>
+                    <tr>
+                        <td>Layout de contenido</td>
+                        <td><code>.calculator-content</code></td>
+                        <td>Grid principal (usualmente 2 columnas)</td>
+                    </tr>
+                    <tr>
+                        <td>Sección de inputs</td>
+                        <td><code>.input-section</code></td>
+                        <td>Lado izquierdo - formularios</td>
+                    </tr>
+                    <tr>
+                        <td>Sección de resultados</td>
+                        <td><code>.results-section</code></td>
+                        <td>Lado derecho - resultados</td>
+                    </tr>
+                    <tr>
+                        <td>Sección de tabla</td>
+                        <td><code>.table-section</code></td>
+                        <td>Tabla completa (ocupa ambas columnas)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SALTO DE PÁGINA -->
+        <div class="page-break"></div>
+
+        <!-- SECCIÓN 6: COMPONENTES BÁSICOS -->
+        <div class="section">
+            <h2>6. ⚙️ Componentes Básicos</h2>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 15px 0 10px 0;">6.1 Input Groups</h3>
+            <div class="component-demo">
+                <div class="component-title">Grupo de Input Estándar</div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: #0F172A;">
+                        Nombre del Campo
+                    </label>
+                    <div style="position: relative;">
+                        <input type="text" style="width: 100%; padding: 14px 16px; border: 1px solid #E5E7EB; 
+                               border-radius: 12px; font-size: 15px; background: white; color: #0F172A;"
+                               placeholder="Placeholder example">
+                        <span style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); 
+                              color: #64748B; font-size: 14px;">
+                            UDI
+                        </span>
+                    </div>
+                    <div style="font-size: 13px; color: #64748B; margin-top: 4px;">
+                        Texto de ayuda o descripción del campo
+                    </div>
+                </div>
+                
+                <div class="code-block" style="margin-top: 20px;">
+&lt;div class="input-group"&gt;
+    &lt;label for="field-name"&gt;Nombre del Campo&lt;/label&gt;
+    &lt;div class="input-wrapper"&gt;
+        &lt;input type="text" id="field-name" placeholder="Placeholder example"&gt;
+        &lt;span class="input-suffix"&gt;UDI&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;span class="label-hint"&gt;Texto de ayuda o descripción del campo&lt;/span&gt;
+&lt;/div&gt;
+                </div>
+            </div>
+
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">6.2 Botones</h3>
+            <div class="component-demo">
+                <div class="component-title">Tipos de Botones</div>
+                
+                <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                    <button style="background: #0057B8; color: white; border: none; padding: 14px 24px; 
+                            border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;">
+                        Botón Primario
+                    </button>
+                    
+                    <button style="background: white; color: #0F172A; border: 1px solid #E5E7EB; padding: 12px 20px; 
+                            border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer;">
+                        Botón Secundario
+                    </button>
+                    
+                    <button style="background: #0057B8; color: white; border: none; padding: 14px 24px; 
+                            border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
+                            display: flex; align-items: center; gap: 10px;">
+                        <span>📊</span>
+                        Botón con Ícono
+                    </button>
+                </div>
+                
+                <div class="code-block">
+/* Botón Primario */
+.btn-primary {
+    background-color: var(--color-primary);
+    color: white;
+    border: none;
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-weight: var(--font-semibold);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+/* Botón con Ícono */
+.btn-primary.with-icon {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+                </div>
+            </div>
+        </div>
+
+        <!-- SALTO DE PÁGINA -->
+        <div class="page-break"></div>
+
+        <!-- SECCIÓN 7: RESPONSIVE DESIGN -->
+        <div class="section">
+            <h2>7. 📱 Responsive Design</h2>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 15px 0 10px 0;">7.1 Breakpoints Estándar</h3>
+            <div class="code-block">
+/* Large devices (desktops, 1024px and up) */
+@media (max-width: 1024px) {
+    .calculator { max-width: 100%; }
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (max-width: 768px) {
+    .calculator-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .input-section {
+        border-right: none;
+        border-bottom: 1px solid var(--color-border);
+        padding: var(--space-6);
+    }
+    
+    .results-section, .table-section {
+        padding: var(--space-6);
+    }
+    
+    .results-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-3);
+    }
+}
+
+/* Small devices (phones, 480px and up) */
+@media (max-width: 480px) {
+    .input-section, .results-section, .table-section {
+        padding: var(--space-5);
+    }
+    
+    .btn-primary {
+        width: 100%;
+        justify-content: center;
+    }
+}
+            </div>
+
+            <div class="important-note">
+                <strong>📱 MOBILE-FIRST OPCIONAL:</strong><br>
+                Para herramientas complejas, se recomienda diseño desktop-first con los breakpoints mostrados. Para herramientas simples, considerar mobile-first.
+            </div>
+        </div>
+
+        <!-- SECCIÓN 8: CHECKLIST -->
+        <div class="section">
+            <h2>8. ✅ Checklist de Implementación</h2>
+            
+            <div class="warning">
+                <strong>⚠️ ANTES DE ENTREGAR CUALQUIER HERRAMIENTA:</strong><br>
+                Revisar que se cumplan TODOS los puntos de esta checklist
+            </div>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">Diseño y Estructura</h3>
+            <ul class="checklist">
+                <li>✅ Variables CSS implementadas correctamente</li>
+                <li>✅ Container principal con .calc-container y .calculator</li>
+                <li>✅ Header con título y descripción apropiados</li>
+                <li>✅ Layout responsive implementado</li>
+                <li>✅ Secciones con .section-title e .section-icon</li>
+                <li>✅ Inputs con clases estándar (.input-group, .input-wrapper)</li>
+                <li>✅ Botones con clases .btn-primary o .btn-secondary</li>
+                <li>✅ Sistema de notificaciones implementado</li>
+            </ul>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">Funcionalidad</h3>
+            <ul class="checklist">
+                <li>✅ Validación en tiempo real con debounce (300ms)</li>
+                <li>✅ Estados de carga con spinners apropiados</li>
+                <li>✅ Manejo de errores con notificaciones toast</li>
+                <li>✅ Cache local para datos recurrentes (24 horas)</li>
+                <li>✅ Responsive en 3 breakpoints (1024px, 768px, 480px)</li>
+                <li>✅ Performance optimizada (sin cálculos innecesarios)</li>
+            </ul>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">Código</h3>
+            <ul class="checklist">
+                <li>✅ Sin dependencias externas (vanilla JS/CSS)</li>
+                <li>✅ Console.log solo para desarrollo (removidos)</li>
+                <li>✅ Comentarios en funciones complejas</li>
+                <li>✅ Código organizado y legible</li>
+                <li>✅ Todas las funciones necesarias implementadas</li>
+            </ul>
+        </div>
+
+        <!-- SECCIÓN FINAL: INSTRUCCIONES -->
+        <div class="section">
+            <h2>9. 📋 Instrucciones para el Desarrollador</h2>
+            
+            <div class="important-note" style="background: #d1ecf1; border-left-color: #0c5460;">
+                <strong>🎯 CÓMO USAR ESTE DOCUMENTO EN UN NUEVO CHAT:</strong><br><br>
+                
+                1. <strong>COPIAR</strong> todo este documento PDF<br>
+                2. <strong>PEGAR</strong> al inicio del nuevo chat<br>
+                3. <strong>AGREGAR</strong> el código de la nueva herramienta<br>
+                4. <strong>ESCRIBIR:</strong> "Aplique el Sistema de Diseño a este código"<br><br>
+                
+                <em>El desarrollador aplicará automáticamente todas las reglas, variables CSS, componentes y patrones definidos aquí.</em>
+            </div>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">Personalización Permitida</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>SÍ:</strong> Cambiar --color-primary, --color-secondary, --color-accent</li>
+                <li><strong>SÍ:</strong> Modificar contenido del header según la herramienta</li>
+                <li><strong>SÍ:</strong> Ajustar estructura grid según necesidades específicas</li>
+                <li><strong>SÍ:</strong> Agregar componentes específicos manteniendo estilos base</li>
+            </ul>
+            
+            <h3 style="font-size: 14pt; color: #444; margin: 20px 0 10px 0;">Personalización PROHIBIDA</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>NO:</strong> Modificar colores del sistema (text, bg, surface, border, error)</li>
+                <li><strong>NO:</strong> Cambiar tokens de diseño (radius, shadows, spacing)</li>
+                <li><strong>NO:</strong> Usar unidades absolutas en lugar de variables</li>
+                <li><strong>NO:</strong> Implementar validaciones sin feedback visual</li>
+                <li><strong>NO:</strong> Omitir responsive design en los 3 breakpoints</li>
+            </ul>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="pdf-footer">
+            <p><strong>Sistema de Diseño - Herramientas Financieras</strong></p>
+            <p>Documento Técnico v1.0 | Última actualización: Enero 2024</p>
+            <p style="margin-top: 10px; font-size: 9pt; color: #888;">
+                Este documento debe acompañar cada nueva herramienta para garantizar consistencia visual y funcional.
+            </p>
+        </div>
+    </div>
+
+    <!-- BOTÓN DE IMPRESIÓN (solo visible en navegador) -->
+    <div class="no-print" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+        <button onclick="window.print()" style="background: #0057B8; color: white; border: none; 
+                padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; 
+                box-shadow: 0 2px 10px rgba(0,0,0,0.2);">
+            🖨️ Imprimir / Guardar como PDF
+        </button>
+    </div>
+
+    <script>
+        // Script para mejorar la experiencia de impresión
+        document.addEventListener('DOMContentLoaded', function() {
+            // Agregar números de página en impresión
+            const style = document.createElement('style');
+            style.textContent = `
+                @media print {
+                    @page {
+                        @bottom-right {
+                            content: "Página " counter(page) " de " counter(pages);
+                            font-size: 10pt;
+                            color: #666;
+                        }
+                    }
+                    
+                    body {
+                        counter-reset: page;
+                    }
+                    
+                    .page-break {
+                        counter-increment: page;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+# SISTEMA DE VALIDACIÓN - APLICAR A CUALQUIER HERRAMIENTA
+
+**Para IA:** Lee este archivo completo y aplica el sistema de validación al código HTML que te proporcionen.
+
+---
+
+## OBJETIVO
+
+Convertir campos HTML simples en campos con validación en tiempo real que muestran:
+- ✓ Check verde cuando el valor es válido
+- ✗ X roja cuando hay error
+- Mensajes específicos debajo del campo
+- Hints que guían al usuario
+
+---
+
+## PASO 1: AÑADIR CSS (1 vez al archivo)
+
+Insertar este bloque ANTES del `</style>`:
+
+```css
+/* ============================================
+   SISTEMA DE VALIDACIÓN
+   ============================================ */
+.label-hint {
+    display: block;
+    font-size: 11px;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+    font-weight: 400;
+}
+
+.input-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.validation-message {
+    font-size: 12px;
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    display: none;
+    line-height: 1.4;
+}
+
+.validation-message.show {
+    display: block;
+}
+
+.validation-message.error {
+    color: #7F1D1D;
+    background-color: rgba(220, 38, 38, 0.1);
+}
+
+.validation-message.success {
+    color: #14532D;
+    background-color: rgba(22, 163, 74, 0.1);
+}
+
+.validation-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    font-weight: 900;
+    display: none;
+    pointer-events: none;
+}
+
+.input-wrapper.valid .validation-icon.success {
+    display: flex;
+    color: #16A34A;
+}
+
+.input-wrapper.invalid .validation-icon.error {
+    display: flex;
+    color: #DC2626;
+}
+
+.input-wrapper.valid input,
+.input-wrapper.valid select {
+    border-color: #16A34A;
+    background-color: rgba(22, 163, 74, 0.05);
+}
+
+.input-wrapper.invalid input,
+.input-wrapper.invalid select {
+    border-color: #DC2626;
+    background-color: rgba(220, 38, 38, 0.05);
+}
+```
+
+---
+
+## PASO 2: AÑADIR JAVASCRIPT (1 vez al archivo)
+
+Insertar este bloque en el `<script>`, ANTES de la función `calcular()` u otra función principal:
+
+```javascript
+// ========================================
+// SISTEMA DE VALIDACIÓN
+// ========================================
+
+function validateField(inputId, value, rules) {
+    const input = document.getElementById(inputId);
+    if (!input) return true;
+    
+    const wrapper = input.closest('.input-wrapper');
+    const messageEl = document.getElementById(`${inputId}-message`);
+    
+    if (!wrapper || !messageEl) return true;
+    
+    wrapper.classList.remove('valid', 'invalid');
+    messageEl.classList.remove('show', 'error', 'success');
+    
+    if (!value && value !== 0 && !rules.required) {
+        return true;
+    }
+    
+    if (rules.required && (value === '' || value === null || value === undefined)) {
+        showValidationError(inputId, rules.message.required || 'Este campo es requerido');
+        return false;
+    }
+    
+    if (input.tagName === 'SELECT') {
+        if (value) {
+            showValidationSuccess(inputId);
+            return true;
+        }
+        return false;
+    }
+    
+    const numValue = parseFloat(value);
+    if (isNaN(numValue)) {
+        showValidationError(inputId, 'Debe ser un número válido');
+        return false;
+    }
+    
+    if (rules.min !== undefined && numValue < rules.min) {
+        showValidationError(inputId, rules.message.range || `El valor mínimo es ${rules.min}`);
+        return false;
+    }
+    
+    if (rules.max !== undefined && numValue > rules.max) {
+        showValidationError(inputId, rules.message.range || `El valor máximo es ${rules.max}`);
+        return false;
+    }
+    
+    if (rules.integer && !Number.isInteger(numValue)) {
+        showValidationError(inputId, 'Debe ser un número entero');
+        return false;
+    }
+    
+    if (rules.decimals) {
+        const decimalPlaces = (value.toString().split('.')[1] || '').length;
+        if (decimalPlaces > rules.decimals) {
+            showValidationError(inputId, `Máximo ${rules.decimals} decimales`);
+            return false;
+        }
+    }
+    
+    showValidationSuccess(inputId);
+    return true;
+}
+
+function showValidationError(inputId, message) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    
+    const wrapper = input.closest('.input-wrapper');
+    const messageEl = document.getElementById(`${inputId}-message`);
+    
+    if (!wrapper || !messageEl) return;
+    
+    wrapper.classList.add('invalid');
+    wrapper.classList.remove('valid');
+    messageEl.textContent = message;
+    messageEl.className = 'validation-message show error';
+}
+
+function showValidationSuccess(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    
+    const wrapper = input.closest('.input-wrapper');
+    const messageEl = document.getElementById(`${inputId}-message`);
+    
+    if (!wrapper || !messageEl) return;
+    
+    wrapper.classList.add('valid');
+    wrapper.classList.remove('invalid');
+    messageEl.classList.remove('show');
+}
+```
+
+---
+
+## PASO 3: TRANSFORMAR CAMPOS
+
+Buscar cada campo `<input>` o `<select>` y transformarlo según su tipo:
+
+### TIPO 1: Campo numérico con decimales (dinero, montos)
+
+**ANTES:**
+```html
+<label>Saldo Proyectado ($)</label>
+<input type="number" id="saldoF" placeholder="$0.00">
+<div class="error-message" id="errorSaldoF"></div>
+```
+
+**DESPUÉS:**
+```html
+<label>Saldo Proyectado ($)</label>
+<span class="label-hint">Saldo estimado en tu AFORE al momento del retiro</span>
+<div class="input-wrapper">
+    <input type="number" id="saldoF" placeholder="$0.00" step="0.01" 
+           oninput="validateField('saldoF', this.value, {
+               required: true, 
+               min: 0, 
+               decimals: 2,
+               message: {
+                   required: 'El saldo final es requerido',
+                   range: 'El saldo debe ser mayor a $0'
+               }
+           })">
+    <span class="validation-icon success" style="font-size:20px;font-weight:900;">✓</span>
+    <span class="validation-icon error" style="font-size:20px;font-weight:900;">✗</span>
+</div>
+<div class="validation-message" id="saldoF-message"></div>
+```
+
+### TIPO 2: Campo de edad/años (entero con rango)
+
+**ANTES:**
+```html
+<label>Edad Actual</label>
+<input type="number" id="edadA" placeholder="Ej: 30" min="18" max="67">
+<div class="error-message" id="errorEdadA"></div>
+```
+
+**DESPUÉS:**
+```html
+<label>Edad Actual</label>
+<span class="label-hint">Debe estar entre 18 y 67 años</span>
+<div class="input-wrapper">
+    <input type="number" id="edadA" placeholder="Ej: 30" step="1" 
+           oninput="validateField('edadA', this.value, {
+               required: true, 
+               min: 18, 
+               max: 67, 
+               integer: true,
+               message: {
+                   required: 'La edad actual es requerida',
+                   range: 'La edad debe estar entre 18 y 67 años'
+               }
+           })">
+    <span class="validation-icon success" style="font-size:20px;font-weight:900;">✓</span>
+    <span class="validation-icon error" style="font-size:20px;font-weight:900;">✗</span>
+</div>
+<div class="validation-message" id="edadA-message"></div>
+```
+
+### TIPO 3: Select/Dropdown
+
+**ANTES:**
+```html
+<label>Género</label>
+<select id="genero">
+    <option value="">Seleccione una opción</option>
+    <option value="H">Hombre</option>
+    <option value="M">Mujer</option>
+</select>
+<div class="error-message" id="errorGenero"></div>
+```
+
+**DESPUÉS:**
+```html
+<label>Género</label>
+<span class="label-hint">Selecciona tu género biológico</span>
+<div class="input-wrapper">
+    <select id="genero" onchange="validateField('genero', this.value, {
+        required: true,
+        message: {required: 'Debe seleccionar un género'}
+    })">
+        <option value="">Seleccione una opción</option>
+        <option value="H">Hombre</option>
+        <option value="M">Mujer</option>
+    </select>
+    <span class="validation-icon success" style="font-size:20px;font-weight:900;">✓</span>
+    <span class="validation-icon error" style="font-size:20px;font-weight:900;">✗</span>
+</div>
+<div class="validation-message" id="genero-message"></div>
+```
+
+### TIPO 4: Porcentaje con decimales
+
+**ANTES:**
+```html
+<label>Inflación Anual (%)</label>
+<input type="number" id="inflacion" placeholder="Ej: 4.5">
+<div class="error-message" id="errorInflacion"></div>
+```
+
+**DESPUÉS:**
+```html
+<label>Inflación Anual (%)</label>
+<span class="label-hint">Debe estar entre 0% y 20%</span>
+<div class="input-wrapper">
+    <input type="number" id="inflacion" placeholder="Ej: 4.5" step="0.1" 
+           oninput="validateField('inflacion', this.value, {
+               required: true, 
+               min: 0, 
+               max: 20, 
+               decimals: 1,
+               message: {
+                   required: 'La inflación es requerida',
+                   range: 'La inflación debe estar entre 0% y 20%'
+               }
+           })">
+    <span class="validation-icon success" style="font-size:20px;font-weight:900;">✓</span>
+    <span class="validation-icon error" style="font-size:20px;font-weight:900;">✗</span>
+</div>
+<div class="validation-message" id="inflacion-message"></div>
+```
+
+---
+
+## REGLAS DE VALIDACIÓN DISPONIBLES
+
+Usar en el objeto `rules` dentro de `validateField()`:
+
+| Regla | Tipo | Descripción | Ejemplo |
+|-------|------|-------------|---------|
+| `required` | boolean | Campo obligatorio | `required: true` |
+| `min` | number | Valor mínimo | `min: 18` |
+| `max` | number | Valor máximo | `max: 67` |
+| `integer` | boolean | Solo números enteros | `integer: true` |
+| `decimals` | number | Máximo de decimales | `decimals: 2` |
+| `message.required` | string | Mensaje si está vacío | `message: {required: 'Campo requerido'}` |
+| `message.range` | string | Mensaje si fuera de rango | `message: {range: 'Debe estar entre 18 y 67'}` |
+
+---
+
+## PATRONES DE TRANSFORMACIÓN
+
+### Patrón 1: Cambiar ID del mensaje
+```
+errorCampoX  →  campoX-message
+```
+
+### Patrón 2: Añadir hint descriptivo
+```html
+<span class="label-hint">Descripción clara del campo</span>
+```
+
+### Patrón 3: Envolver input en wrapper
+```html
+<div class="input-wrapper">
+    <input ...>
+    <span class="validation-icon success">✓</span>
+    <span class="validation-icon error">✗</span>
+</div>
+```
+
+### Patrón 4: Añadir evento de validación
+- Para `<input>`: usar `oninput="validateField(...)"`
+- Para `<select>`: usar `onchange="validateField(...)"`
+
+### Patrón 5: Configurar reglas según tipo de campo
+- **Dinero/monto**: `required: true, min: 0, decimals: 2`
+- **Edad**: `required: true, min: 18, max: 67, integer: true`
+- **Porcentaje**: `required: true, min: 0, max: 100, decimals: 1`
+- **Select**: `required: true` (solo esto)
+- **Años/entero simple**: `required: true, min: 0, integer: true`
+
+---
+
+## EJEMPLO COMPLETO DE APLICACIÓN
+
+Si el archivo original tiene estos 3 campos:
+
+```html
+<!-- ANTES -->
+<label>Saldo Final</label>
+<input type="number" id="saldo">
+<div class="error-message" id="errorSaldo"></div>
+
+<label>Edad</label>
+<input type="number" id="edad">
+<div class="error-message" id="errorEdad"></div>
+
+<label>Tipo</label>
+<select id="tipo">
+    <option value="">Seleccione</option>
+    <option value="A">Tipo A</option>
+</select>
+<div class="error-message" id="errorTipo"></div>
+```
+
+**DESPUÉS** (aplicar transformación):
+
+```html
+<!-- DESPUÉS -->
+<label>Saldo Final</label>
+<span class="label-hint">Monto estimado en pesos</span>
+<div class="input-wrapper">
+    <input type="number" id="saldo" placeholder="$0.00" step="0.01"
+           oninput="validateField('saldo', this.value, {
+               required: true, min: 0, decimals: 2,
+               message: {required: 'El saldo es requerido', range: 'Debe ser mayor a $0'}
+           })">
+    <span class="validation-icon success" style="font-size:20px;font-weight:900;">✓</span>
+    <span class="validation-icon error" style="font-size:20px;font-weight:900;">✗</span>
+</div>
+<div class="validation-message" id="saldo-message"></div>
+
+<label>Edad</label>
+<span class="label-hint">Debe estar entre 18 y 67 años</span>
+<div class="input-wrapper">
+    <input type="number" id="edad" placeholder="Ej: 30" step="1"
+           oninput="validateField('edad', this.value, {
+               required: true, min: 18, max: 67, integer: true,
+               message: {required: 'La edad es requerida', range: 'La edad debe estar entre 18 y 67 años'}
+           })">
+    <span class="validation-icon success" style="font-size:20px;font-weight:900;">✓</span>
+    <span class="validation-icon error" style="font-size:20px;font-weight:900;">✗</span>
+</div>
+<div class="validation-message" id="edad-message"></div>
+
+<label>Tipo</label>
+<span class="label-hint">Selecciona el tipo de cálculo</span>
+<div class="input-wrapper">
+    <select id="tipo" onchange="validateField('tipo', this.value, {
+        required: true,
+        message: {required: 'Debe seleccionar un tipo'}
+    })">
+        <option value="">Seleccione</option>
+        <option value="A">Tipo A</option>
+    </select>
+    <span class="validation-icon success" style="font-size:20px;font-weight:900;">✓</span>
+    <span class="validation-icon error" style="font-size:20px;font-weight:900;">✗</span>
+</div>
+<div class="validation-message" id="tipo-message"></div>
+```
+
+---
+
+## CHECKLIST PARA IA
+
+Cuando te pasen un archivo HTML:
+
+1. ✅ Insertar CSS completo antes de `</style>`
+2. ✅ Insertar las 3 funciones JS antes de `calcular()` o función principal
+3. ✅ Por cada campo encontrado:
+   - Identificar tipo (número, edad, select, etc.)
+   - Añadir `<span class="label-hint">` con descripción
+   - Envolver input en `<div class="input-wrapper">`
+   - Añadir `oninput` o `onchange` con `validateField()`
+   - Añadir los 2 `<span class="validation-icon">`
+   - Cambiar `errorX` a `X-message`
+4. ✅ Configurar reglas apropiadas según tipo de campo
+5. ✅ Usar mensajes descriptivos en español
+
+---
+
+## NOTAS IMPORTANTES
+
+- Los iconos son caracteres Unicode (✓ y ✗), NO requieren librerías externas
+- Siempre usar el mismo ID en 3 lugares: input id, validateField('aquí'), y mensaje id+'-message'
+- Para inputs numéricos: usar `oninput`
+- Para selects: usar `onchange`
+- Los mensajes en `message: {...}` deben ser específicos y en español
+- El hint debe explicar claramente qué se espera del campo
+
+---
+
+**FIN DEL DOCUMENTO**
